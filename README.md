@@ -32,7 +32,7 @@ Click on the following link to run the app
 http://localhost
 
 ### Clone repository and run Flask API in Python
-Install Python 3.10.6. No validation done to determine if it may run on earlier Python versions, but you are welcome to try older versions before upgrading.
+Install Python 3.11. No validation done to determine if it may run on earlier Python versions, but you are welcome to try older versions before upgrading.
 Navigate to a folder where you want to put the project.
 ```shell
 git clone https://github.com/ej838639/lazarus.git
