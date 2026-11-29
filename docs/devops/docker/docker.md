@@ -8,7 +8,7 @@ Start Docker Desktop and run this command from the repository root.
 docker compose up --build
 ```
 
-Compose uses the project's [Dockerfile](../../../Dockerfile), which installs the Python dependencies and runs Waitress on port 80 inside the container. Open [Lazarus](http://127.0.0.1:3000) and press Ctrl+C to stop it.
+Compose uses the project's [Dockerfile](../../../Dockerfile), which installs runtime dependencies from `uv.lock` and runs Waitress on port 80 inside the container. Open [Lazarus](http://127.0.0.1:3000) and press Ctrl+C to stop it.
 
 ## Publish an image for AMD64 and ARM64
 
