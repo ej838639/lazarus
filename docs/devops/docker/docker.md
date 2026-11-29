@@ -1,72 +1,49 @@
 # Docker commands
-Here is the Dockerfile and Docker commands to use for development and production.
-## Development
-Dockerfile and commands to run in Development mode
-### Dockerfile
-```shell
-FROM python:3.10  
-WORKDIR /usr/src/lazarus  
-COPY requirements.txt .  
-RUN pip install -r requirements.txt  
-COPY server/ server/  
-ENV FLASK_APP=server/app  
-ENV PORT=3000  
-EXPOSE 3000  
-CMD [ "python", "-m", "flask", "run", "--host=0.0.0.0", "--port=3000" ]
 
+## Build and run locally
+
+Start Docker Desktop and run this command from the repository root.
+
+```shell
+docker compose up --build
 ```
 
-## Docker build and run
+Compose uses the project's [Dockerfile](../../../Dockerfile), which installs runtime dependencies from `uv.lock` and runs Waitress on port 80 inside the container. Open [Lazarus](http://127.0.0.1:3000) and press Ctrl+C to stop it.
+
+## Publish an image for AMD64 and ARM64
+
+The dedicated builder uses the `docker-container` driver to build both targets. Create it once and reuse it for future releases. Choose it explicitly when building to keep using your existing default builder for other commands. See the [Docker multi-platform build guide](https://docs.docker.com/build/building/multi-platform/).
 
 ```shell
-docker build \
--t ej838639/lazarus:1.7 \
---platform linux/amd64 \ # only needed if building from a mac
-.
+docker buildx create --name lazarus-builder \
+  --driver docker-container --bootstrap
+```
 
-docker run \
---name lazarus \
--p 3000:3000 \
--e FLASK_ENV=development \
--d \
-ej838639/lazarus:latest
+From the repository root, sign in to Docker Hub with an account that can push to `ej838639/lazarus`. Build and push both variants under the `latest` tag.
 
+```shell
 docker login
-docker push ej838639/lazarus:1.7
-docker push ej838639/lazarus:latest
+docker buildx build --builder lazarus-builder \
+  --platform linux/amd64,linux/arm64 \
+  -t ej838639/lazarus:latest --push .
 ```
 
-http://localhost:3000/quiz_create
+`--push` publishes both variants and their shared image index directly to Docker Hub. Docker selects the matching variant when someone pulls the tag.
 
-## Production
-Dockerfile and commands to run in production mode. This is what is used to build the EC2 instances.
-### Dockerfile
+## Verify the published image
+
+Inspect the tag on Docker Hub. Look for both `linux/amd64` and `linux/arm64` under `Manifests`. Entries labeled `attestation-manifest` may show `unknown/unknown` because they contain build metadata. See the [`imagetools inspect` reference](https://docs.docker.com/reference/cli/docker/buildx/imagetools/inspect/).
+
 ```shell
-FROM python:3.10
-WORKDIR /usr/src/lazarus
-COPY requirements.txt .
-RUN pip install -r requirements.txt
-COPY server/ server/
-EXPOSE 80
-CMD [ "waitress-serve", "--port=80", "server.app:app" ]
-
+docker buildx imagetools inspect ej838639/lazarus:latest
 ```
-### Docker build and run
+
+Smoke-test each variant by running the commands below one at a time. For each one, open [the sample quiz](http://127.0.0.1:3001/result), confirm **Merge Sort** is shown as the correct answer, and press Ctrl+C before starting the next command. Running the other architecture requires emulation or a machine that supports it natively.
+
 ```shell
-docker build \
--t ej838639/lazarus:latest \
--t ej838639/lazarus:1.10 \
---platform linux/amd64 \
-.
+docker run --pull=always --rm --platform linux/amd64 \
+  -p 127.0.0.1:3001:80 ej838639/lazarus:latest
 
-docker run \
---name lazarus_1_10 \
--p 80:80 \
--d \
-ej838639/lazarus:1.10
-
-docker login
-docker push ej838639/lazarus:1.10
-docker push ej838639/lazarus:latest
-
+docker run --pull=always --rm --platform linux/arm64 \
+  -p 127.0.0.1:3001:80 ej838639/lazarus:latest
 ```
