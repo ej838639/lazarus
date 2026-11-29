@@ -1,14 +1,11 @@
 import unittest
 
-from werkzeug.test import Client
-
 from server.app import app
 
 
 class AppSmokeTests(unittest.TestCase):
     def setUp(self):
-        # Flask 2.2's test client expects a version attribute removed in Werkzeug 3.1.
-        self.client = Client(app)
+        self.client = app.test_client()
 
     def test_home_page_loads(self):
         response = self.client.get("/")

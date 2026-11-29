@@ -3,18 +3,15 @@ Main code for lazarus project.
 https://github.com/ej838639/lazarus
 
 Development:
-Open terminal and run:
-export FLASK_APP=app.py
-export FLASK_ENV=development
-cd server
-flask run --host=localhost --port=3000
+From the repository root, run:
+uv run --locked flask --app server.app run --debug --host=localhost --port=3000
 
 Open browser and enter:
 http://localhost:3000
 
 Production:
-Open terminal and run:
-waitress-serve --port=80 app:app
+From the repository root, run:
+uv run --locked --no-dev waitress-serve --port=80 server.app:app
 
 Open browser and enter:
 http://localhost
