@@ -16,36 +16,54 @@ Over-build solution to learn DevOps tools. Implement multiple approaches to ever
 App to easily turn training material into a quiz on your favorite quiz platform. Create questions from key points in training. 
 
 ## How to run the app on your computer
-Run with a Docker container or run in Python.
-### Pull and run Docker container 
-[Install Docker](https://docs.docker.com/get-docker/) and then run the following commands.
+
+### Run the published image from Docker Hub
+
+[Install Docker](https://docs.docker.com/get-docker/) and make sure it is running. Run this command from any directory.
+
 ```shell
-docker pull registry.hub.docker.com/ej838639/lazarus:latest
-docker run \
---name lazarus \
--p 80:80 \
--d \
-ej838639/lazarus:latest
-
+docker run --pull=always --rm \
+  -p 127.0.0.1:3000:80 \
+  ej838639/lazarus:latest
 ```
-Click on the following link to run the app
-http://localhost
 
-### Clone repository and run Flask API in Python
-Install Python 3.11. No validation done to determine if it may run on earlier Python versions, but you are welcome to try older versions before upgrading.
-Navigate to a folder where you want to put the project.
+Open [Lazarus](http://127.0.0.1:3000). Press Ctrl+C to stop it. Docker assigns a container name automatically, so an existing container named `lazarus` can stay in place. Before you run this command a second time, run "docker rm [container ID]".
+
+### Build and run from a local checkout with Docker Compose
+
+Clone the repository and enter its root directory.
+
 ```shell
 git clone https://github.com/ej838639/lazarus.git
 cd lazarus
-pip install -r requirements.txt
-export FLASK_APP=app.py
-export FLASK_ENV=development
-cd server
-flask run --host=localhost --port=3000
-
 ```
-Click on the following link to run the app
-http://localhost:3000
+
+Run this command from the repository root. Compose builds the current checkout and installs its Python dependencies through the Dockerfile.
+
+```shell
+docker compose up --build
+```
+
+Open [Lazarus](http://127.0.0.1:3000). Press Ctrl+C to stop it.
+
+### Run Flask directly with Python
+
+With Python 3.11 installed, run these commands from the repository root on macOS or Linux.
+
+```shell
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m flask --app server.app run --host=127.0.0.1 --port=3000
+```
+
+Open [Lazarus](http://127.0.0.1:3000). Press Ctrl+C to stop it.
+
+### Verify the local baseline
+
+- Open `/` and `/submit` and confirm both pages load.
+- Open `/result` and confirm the sample quiz shows **Merge Sort** as the correct answer. The published image passed this check on a Mac using host port 3001.
+- Submit custom text from `/submit`. The form redirects to `/result`, which currently shows the built-in sample regardless of what you submit.
 
 ## Docs
 [Specification](https://github.com/ej838639/lazarus/blob/main/docs/spec.md)  
