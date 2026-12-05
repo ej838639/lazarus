@@ -105,6 +105,8 @@ uv run --locked python -m unittest discover -s testing -v
 4. On a temporary pull request, make a smoke test fail and confirm that GitHub blocks merging. Revert the intentional failure and confirm that the check passes and the CI block clears.
 
 ## Docs
+[Local Jenkins agent](docs/devops/jenkins/jenkins.md)
+
 [Specification](https://github.com/ej838639/lazarus/blob/main/docs/spec.md)  
 [Build Docker Container](https://github.com/ej838639/lazarus/blob/main/docs/devops/docker/docker.md)  
 [Create AWS EC2 Instance](https://github.com/ej838639/lazarus/blob/main/docs/devops/aws/ec2_build_container.md)  
